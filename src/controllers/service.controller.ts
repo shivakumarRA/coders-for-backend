@@ -28,7 +28,6 @@ export const createService = async (
       return;
     }
 
-    // Check if category exists
     const categoryResult = await client.query(
       'SELECT id FROM categories WHERE id = $1',
       [categoryId]
@@ -45,7 +44,6 @@ export const createService = async (
     await client.query('BEGIN');
 
     try {
-      // Create service
       const serviceResult = await client.query(
         'INSERT INTO services ("categoryId", name, type) VALUES ($1, $2, $3) RETURNING *',
         [categoryId, name.trim(), type]
@@ -53,7 +51,6 @@ export const createService = async (
 
       const service = serviceResult.rows[0];
 
-      // Create price options if provided
       if (priceOptions && priceOptions.length > 0) {
         for (const option of priceOptions) {
           await client.query(
@@ -62,7 +59,6 @@ export const createService = async (
           );
         }
 
-        // Fetch service with price options
         const priceOptionsResult = await client.query(
           'SELECT * FROM service_price_options WHERE "serviceId" = $1 ORDER BY "createdAt" ASC',
           [service.id]
@@ -104,7 +100,6 @@ export const getServicesByCategory = async (
   try {
     const { categoryId } = req.params;
 
-    // Check if category exists
     const categoryResult = await client.query(
       'SELECT id FROM categories WHERE id = $1',
       [categoryId]
@@ -118,7 +113,6 @@ export const getServicesByCategory = async (
       return;
     }
 
-    // Get all services with their price options
     const servicesResult = await client.query(
       'SELECT * FROM services WHERE "categoryId" = $1 ORDER BY "createdAt" DESC',
       [categoryId]
@@ -167,7 +161,6 @@ export const updateService = async (
     const { categoryId, serviceId } = req.params;
     const { name, type, priceOptions } = req.body;
 
-    // Check if service exists and belongs to category
     const serviceResult = await client.query(
       'SELECT * FROM services WHERE id = $1 AND "categoryId" = $2',
       [serviceId, categoryId]
@@ -192,7 +185,6 @@ export const updateService = async (
     await client.query('BEGIN');
 
     try {
-      // Update service fields
       const updateFields: string[] = [];
       const updateValues: any[] = [];
       let paramIndex = 1;
@@ -215,15 +207,12 @@ export const updateService = async (
         );
       }
 
-      // Handle price options update
       if (priceOptions !== undefined) {
-        // Delete existing price options
         await client.query(
           'DELETE FROM service_price_options WHERE "serviceId" = $1',
           [serviceId]
         );
 
-        // Create new price options if provided
         if (priceOptions.length > 0) {
           for (const option of priceOptions) {
             await client.query(
@@ -234,7 +223,6 @@ export const updateService = async (
         }
       }
 
-      // Fetch updated service with price options
       const updatedServiceResult = await client.query(
         'SELECT * FROM services WHERE id = $1',
         [serviceId]
@@ -281,7 +269,6 @@ export const deleteService = async (
   try {
     const { categoryId, serviceId } = req.params;
 
-    // Check if service exists and belongs to category
     const serviceResult = await client.query(
       'SELECT id FROM services WHERE id = $1 AND "categoryId" = $2',
       [serviceId, categoryId]
@@ -295,7 +282,6 @@ export const deleteService = async (
       return;
     }
 
-    // Delete service (cascade will delete price options)
     await client.query('DELETE FROM services WHERE id = $1', [serviceId]);
 
     res.status(200).json({

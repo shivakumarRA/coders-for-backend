@@ -9,7 +9,6 @@ import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
 
-// All service routes require authentication
 router.use(authenticateToken);
 
 router.post('/:categoryId/service', createService);

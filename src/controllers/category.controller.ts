@@ -30,7 +30,7 @@ export const createCategory = async (
       data: result.rows[0],
     });
   } catch (error: any) {
-    if (error.code === '23505') { // Unique violation
+    if (error.code === '23505') {
       res.status(409).json({
         success: false,
         message: 'Category with this name already exists',
@@ -127,7 +127,7 @@ export const updateCategory = async (
       data: result.rows[0],
     });
   } catch (error: any) {
-    if (error.code === '23505') { // Unique violation
+    if (error.code === '23505') {
       res.status(409).json({
         success: false,
         message: 'Category with this name already exists',
@@ -153,7 +153,6 @@ export const deleteCategory = async (
   try {
     const { categoryId } = req.params;
 
-    // Check if category exists and has services
     const categoryResult = await client.query(
       'SELECT id FROM categories WHERE id = $1',
       [categoryId]

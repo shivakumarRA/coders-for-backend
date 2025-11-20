@@ -9,7 +9,6 @@ import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
 
-// All category routes require authentication
 router.use(authenticateToken);
 
 router.post('/', createCategory);
