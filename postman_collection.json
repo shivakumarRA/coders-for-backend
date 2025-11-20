@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "Categories & Services API",
+    "description": "API collection for managing categories and services with JWT authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "category_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "service_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@codesfortomorrow.com\",\n  \"password\": \"Admin123!@#\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with admin credentials to get JWT token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Create Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('category_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electronics\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/category",
+              "host": ["{{base_url}}"],
+              "path": ["category"]
+            },
+            "description": "Create a new category. Requires JWT token in Authorization header."
+          }
+        },
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
+            },
+            "description": "Get list of all categories. Requires JWT token in Authorization header."
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Category Name\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/category/:categoryId",
+              "host": ["{{base_url}}"],
+              "path": ["category", ":categoryId"],
+              "variable": [
+                {
+                  "key": "categoryId",
+                  "value": "{{category_id}}"
+                }
+              ]
+            },
+            "description": "Update a category by ID. Requires JWT token in Authorization header."
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/category/:categoryId",
+              "host": ["{{base_url}}"],
+              "path": ["category", ":categoryId"],
+              "variable": [
+                {
+                  "key": "categoryId",
+                  "value": "{{category_id}}"
+                }
+              ]
+            },
+            "description": "Delete an empty category (with no services). Requires JWT token in Authorization header."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "Create Service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('service_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laptop Repair\",\n  \"type\": \"Normal\",\n  \"priceOptions\": [\n    {\n      \"duration\": \"1 hour\",\n      \"price\": 100.00,\n      \"type\": \"Hourly\"\n    },\n    {\n      \"duration\": \"1 week\",\n      \"price\": 500.00,\n      \"type\": \"Weekly\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/category/:categoryId/service",
+              "host": ["{{base_url}}"],
+              "path": ["category", ":categoryId", "service"],
+              "variable": [
+                {
+                  "key": "categoryId",
+                  "value": "{{category_id}}"
+                }
+              ]
+            },
+            "description": "Create a new service in a category. Requires JWT token in Authorization header.\n\nService Type: Normal or VIP\nPrice Option Type: Hourly, Weekly, or Monthly"
+          }
+        },
+        {
+          "name": "Get Services by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/category/:categoryId/services",
+              "host": ["{{base_url}}"],
+              "path": ["category", ":categoryId", "services"],
+              "variable": [
+                {
+                  "key": "categoryId",
+                  "value": "{{category_id}}"
+                }
+              ]
+            },
+            "description": "Get all services in a category. Requires JWT token in Authorization header."
+          }
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Service Name\",\n  \"type\": \"VIP\",\n  \"priceOptions\": [\n    {\n      \"duration\": \"2 hours\",\n      \"price\": 200.00,\n      \"type\": \"Hourly\"\n    },\n    {\n      \"duration\": \"1 month\",\n      \"price\": 2000.00,\n      \"type\": \"Monthly\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/category/:categoryId/service/:serviceId",
+              "host": ["{{base_url}}"],
+              "path": ["category", ":categoryId", "service", ":serviceId"],
+              "variable": [
+                {
+                  "key": "categoryId",
+                  "value": "{{category_id}}"
+                },
+                {
+                  "key": "serviceId",
+                  "value": "{{service_id}}"
+                }
+              ]
+            },
+            "description": "Update a service. You can add/remove/update price options by providing the full array. Requires JWT token in Authorization header."
+          }
+        },
+        {
+          "name": "Delete Service",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/category/:categoryId/service/:serviceId",
+              "host": ["{{base_url}}"],
+              "path": ["category", ":categoryId", "service", ":serviceId"],
+              "variable": [
+                {
+                  "key": "categoryId",
+                  "value": "{{category_id}}"
+                },
+                {
+                  "key": "serviceId",
+                  "value": "{{service_id}}"
+                }
+              ]
+            },
+            "description": "Delete a service from a category. Requires JWT token in Authorization header."
+          }
+        }
+      ]
+    }
+  ]
+}
+
